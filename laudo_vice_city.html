@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hospital Vice City • Laudo Psicotécnico (Porte de Armas)</title>
+  <style>
+    :root{
+      /* Pink / Vice City vibe */
+      --bg1:#1a0614;          /* deep wine */
+      --bg2:#3a0a2b;          /* magenta night */
+      --card:rgba(255,255,255,.08);
+      --stroke:rgba(255,255,255,.14);
+      --text:#ffe9f6;
+      --muted:rgba(255,233,246,.72);
+
+      --accent:#ff5db1;       /* hot pink */
+      --accent2:#ff8ad4;      /* candy pink */
+      --accent3:#ffb3e6;      /* soft pink */
+
+      --ok:#fb7185;
+      --warn:#f472b6;
+      --danger:#f43f5e;
+
+      --shadow: 0 18px 50px rgba(0,0,0,.45);
+      --radius:18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 18% 12%, rgba(255,93,177,.22), transparent 60%),
+        radial-gradient(900px 600px at 90% 30%, rgba(255,138,212,.20), transparent 55%),
+        radial-gradient(900px 600px at 50% 92%, rgba(255,179,230,.12), transparent 60%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      overflow-x:hidden;
+    }
+
+    .wrap{
+      width:min(1120px, 92vw);
+      margin: clamp(18px, 3vw, 40px) auto 48px;
+    }
+
+    header{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:18px;
+    }
+
+    .brand{
+      display:flex;
+      gap:14px;
+      align-items:center;
+    }
+
+    .logo{
+      width:44px;height:44px;
+      border-radius:14px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255,93,177,.95), rgba(255,93,177,.14) 60%, transparent 70%),
+        radial-gradient(circle at 70% 70%, rgba(255,138,212,.95), rgba(255,138,212,.12) 55%, transparent 70%),
+        rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.18);
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo:after{
+      content:"";
+      position:absolute; inset:-2px;
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,.28), transparent);
+      transform: translateX(-60%);
+      animation: shine 5.5s infinite;
+      opacity:.7;
+    }
+    @keyframes shine{
+      0%{ transform: translateX(-80%) }
+      55%{ transform: translateX(120%) }
+      100%{ transform: translateX(120%) }
+    }
+
+    .title h1{
+      font-size: clamp(20px, 2.2vw, 28px);
+      margin:0;
+      letter-spacing:.2px;
+      line-height:1.15;
+    }
+    .title p{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-size: 14px;
+    }
+
+    .pill{
+      display:inline-flex;
+      gap:10px;
+      align-items:center;
+      padding:10px 12px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.12);
+      border-radius:999px;
+      box-shadow: 0 10px 25px rgba(0,0,0,.25);
+      color: var(--muted);
+      font-size: 12.5px;
+      white-space:nowrap;
+    }
+    .pill strong{ color:var(--text); font-weight:600; }
+    .dot{
+      width:10px;height:10px;border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, var(--accent), rgba(255,93,177,.25));
+      box-shadow: 0 0 0 4px rgba(255,93,177,.10);
+    }
+
+    .creditBadge{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: linear-gradient(90deg, rgba(255,93,177,.22), rgba(255,138,212,.20));
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+      color: rgba(255,233,246,.92);
+      font-weight: 800;
+      letter-spacing: .2px;
+      font-size: 12.5px;
+    }
+    .creditBadge .spark{
+      width:10px;height:10px;border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, var(--accent3), rgba(255,179,230,.15));
+      box-shadow: 0 0 0 5px rgba(255,179,230,.10);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.02fr .98fr;
+      gap:18px;
+      align-items:start;
+    }
+
+    @media (max-width: 980px){
+      header{ flex-direction: column; align-items: flex-start; }
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      background: var(--card);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      overflow:hidden;
+    }
+
+    .card .head{
+      padding:16px 18px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      background: linear-gradient(90deg, rgba(255,93,177,.14), rgba(255,138,212,.14));
+    }
+
+    .card .head h2{
+      margin:0;
+      font-size: 15px;
+      letter-spacing:.3px;
+      text-transform: uppercase;
+      color: rgba(255,233,246,.92);
+    }
+
+    .card .body{ padding: 16px 18px 18px; }
+
+    form{ display:grid; gap:12px; }
+
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    @media (max-width: 560px){
+      .row{ grid-template-columns: 1fr; }
+    }
+
+    label{
+      display:block;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea{
+      width:100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.22);
+      color: var(--text);
+      outline:none;
+      transition: transform .08s ease, border-color .12s ease, background .12s ease;
+      font-size: 14px;
+    }
+    textarea{ min-height: 92px; resize: vertical; line-height: 1.35; }
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(255,93,177,.60);
+      background: rgba(0,0,0,.28);
+    }
+
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top: 6px;
+    }
+
+    button{
+      border:0;
+      border-radius: 14px;
+      padding: 11px 14px;
+      cursor:pointer;
+      color: #240214;
+      font-weight: 900;
+      letter-spacing: .2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+      transition: transform .08s ease, filter .12s ease;
+      user-select:none;
+    }
+    button:hover{ filter: brightness(1.05); }
+    button:active{ transform: translateY(1px); }
+
+    .btn-ghost{
+      background: transparent;
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,.18);
+      box-shadow: none;
+    }
+
+    .btn-ok{
+      background: linear-gradient(90deg, rgba(255,93,177,.98), rgba(255,179,230,.88));
+    }
+
+    .hint{
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .previewWrap{ padding: 14px 16px 18px; }
+
+    .canvasShell{
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.18);
+      padding: 14px;
+      box-shadow: 0 18px 45px rgba(0,0,0,.35);
+      overflow:auto;
+    }
+
+    canvas{
+      width: 100%;
+      height: auto;
+      display:block;
+      border-radius: 14px;
+      background: white;
+    }
+
+    .mini{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .kbd{
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 3px 7px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.18);
+      color: rgba(255,233,246,.85);
+    }
+
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,.62);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 999px;
+      padding: 10px 12px;
+      color: rgba(255,233,246,.92);
+      font-size: 13px;
+      box-shadow: 0 16px 35px rgba(0,0,0,.45);
+      display:none;
+      align-items:center;
+      gap:10px;
+      z-index: 999;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .toast.show{ display:flex; }
+    .toast .badge{
+      width:10px;height:10px;border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, var(--accent3), rgba(255,179,230,.25));
+      box-shadow: 0 0 0 4px rgba(255,179,230,.10);
+    }
+
+    /* Print-friendly */
+    @media print{
+      body{ background:#fff; color:#000; }
+      header, .card.formCard, .mini, .hint{ display:none !important; }
+      .wrap{ width:100%; margin:0; }
+      .card{ box-shadow:none; border:0; }
+      .canvasShell{ padding:0; border:0; background:transparent; }
+      canvas{ border-radius:0; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div class="title">
+          <h1>Hospital Vice City • Laudo Psicotécnico</h1>
+          <p>Vice City — documento para RP (porte de armas). Gere o certificado e tire print ou baixe em PNG.</p>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
+        <div class="pill" title="Tudo roda local no seu navegador — 1 arquivo só.">
+          <span class="dot" aria-hidden="true"></span>
+          <span><strong>100% offline</strong> • 1 HTML</span>
+        </div>
+        <div class="creditBadge" title="Crédito">
+          <span class="spark" aria-hidden="true"></span>
+          FEITO POR <span style="opacity:.95">cadu.dust</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- FORM -->
+      <section class="card formCard">
+        <div class="head">
+          <h2>Preencher informações</h2>
+          <span class="pill" style="box-shadow:none;background:rgba(0,0,0,.10)">
+            <span class="kbd">Ctrl</span> + <span class="kbd">Enter</span> para gerar
+          </span>
+        </div>
+        <div class="body">
+          <form id="form" autocomplete="off">
+            <div class="row">
+              <div>
+                <label for="cidade">Cidade</label>
+                <input id="cidade" value="Vice City" />
+              </div>
+              <div>
+                <label for="hospital">Hospital</label>
+                <input id="hospital" value="Hospital Vice City" />
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="data">Data</label>
+                <input id="data" type="date" />
+              </div>
+              <div>
+                <label for="validade">Validade (texto)</label>
+                <input id="validade" placeholder="Ex.: 30 dias / 01/03/2026" />
+              </div>
+            </div>
+
+            <hr style="border:0;border-top:1px solid rgba(255,255,255,.10); margin: 10px 0 2px;" />
+
+            <div class="row">
+              <div>
+                <label for="pacienteNome">Paciente</label>
+                <input id="pacienteNome" placeholder="Nome do(a) paciente" />
+              </div>
+              <div>
+                <label for="pacienteID">ID</label>
+                <input id="pacienteID" placeholder="ID do(a) paciente" />
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="idade">Idade</label>
+                <input id="idade" placeholder="Ex.: 27" />
+              </div>
+              <div>
+                <label for="profissao">Profissão</label>
+                <input id="profissao" placeholder="Ex.: Mecânico / Empresário" />
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="medicoNome">Médico(a)</label>
+                <input id="medicoNome" placeholder="Nome do(a) médico(a)" />
+              </div>
+              <div>
+                <label for="medicoCRM">Registro do(a) médico(a)</label>
+                <input id="medicoCRM" placeholder="Ex.: CRM 000123" />
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="advogadoNome">Advogado(a)</label>
+                <input id="advogadoNome" placeholder="Nome do(a) advogado(a)" />
+              </div>
+              <div>
+                <label for="advogadoOAB">OAB</label>
+                <input id="advogadoOAB" placeholder="Ex.: OAB 12345" />
+              </div>
+            </div>
+
+            <div>
+              <label for="observacoes">Observações (opcional)</label>
+              <textarea id="observacoes" placeholder="Ex.: Apto(a) em avaliação psicológica e entrevista clínica."></textarea>
+            </div>
+
+            <div class="actions">
+              <button type="button" class="btn-ok" id="btnGerar">Gerar certificado</button>
+              <button type="button" class="btn-ghost" id="btnBaixar">Baixar PNG</button>
+              <button type="button" class="btn-ghost" id="btnLimpar">Limpar</button>
+              <button type="button" class="btn-ghost" id="btnImprimir">Imprimir</button>
+            </div>
+
+            <p class="hint">
+              Dica: depois de gerar, você pode <strong>só tirar um print</strong> e usar no RP.
+              Se preferir, clique em <strong>Baixar PNG</strong> pra salvar a imagem pronta.
+            </p>
+          </form>
+        </div>
+      </section>
+
+      <!-- PREVIEW -->
+      <section class="card">
+        <div class="head">
+          <h2>Pré-visualização do laudo</h2>
+          <span class="pill" style="box-shadow:none;background:rgba(0,0,0,.10)">
+            Tamanho: 1080×1528
+          </span>
+        </div>
+        <div class="previewWrap">
+          <div class="canvasShell">
+            <canvas id="cert" width="1080" height="1528" aria-label="Certificado"></canvas>
+          </div>
+          <div class="mini">
+            <span>Fica nítido pra print / upload.</span>
+            <span>Assinaturas: <span class="kbd">médico</span> e <span class="kbd">advogado</span></span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="badge" aria-hidden="true"></span>
+    <span id="toastMsg">Pronto.</span>
+  </div>
+
+  <script>
+    // ===== Helpers =====
+    const $ = (id) => document.getElementById(id);
+
+    const toast = (msg) => {
+      const t = $("toast");
+      $("toastMsg").textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+    };
+
+    const pad2 = (n) => String(n).padStart(2,"0");
+    const formatDateBR = (yyyy_mm_dd) => {
+      if(!yyyy_mm_dd) return "";
+      const [y,m,d] = yyyy_mm_dd.split("-");
+      return `${d}/${m}/${y}`;
+    };
+
+    // Break text into lines by measuring pixels
+    function wrapText(ctx, text, maxWidth){
+      const words = String(text || "").split(/\s+/).filter(Boolean);
+      const lines = [];
+      let line = "";
+      for (const w of words){
+        const test = line ? line + " " + w : w;
+        if (ctx.measureText(test).width <= maxWidth){
+          line = test;
+        } else {
+          if(line) lines.push(line);
+          line = w;
+        }
+      }
+      if(line) lines.push(line);
+      return lines;
+    }
+
+    // ===== Certificate drawing =====
+    const canvas = $("cert");
+    const ctx = canvas.getContext("2d");
+
+    function roundRect(x, y, w, h, r, fill, stroke){
+      const radius = typeof r === "number" ? {tl:r,tr:r,br:r,bl:r} : r;
+      ctx.beginPath();
+      ctx.moveTo(x + radius.tl, y);
+      ctx.lineTo(x + w - radius.tr, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + radius.tr);
+      ctx.lineTo(x + w, y + h - radius.br);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - radius.br, y + h);
+      ctx.lineTo(x + radius.bl, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - radius.bl);
+      ctx.lineTo(x, y + radius.tl);
+      ctx.quadraticCurveTo(x, y, x + radius.tl, y);
+      ctx.closePath();
+      if(fill) ctx.fill();
+      if(stroke) ctx.stroke();
+    }
+
+    function clipToWidth(ctx, text, maxWidth){
+      let t = String(text || "");
+      if (ctx.measureText(t).width <= maxWidth) return t;
+      while(t.length > 1 && ctx.measureText(t + "…").width > maxWidth){
+        t = t.slice(0, -1);
+      }
+      return t + "…";
+    }
+
+    function drawBackground(){
+      ctx.save();
+      ctx.clearRect(0,0,canvas.width, canvas.height);
+
+      // paper base (pink-ish)
+      const g = ctx.createLinearGradient(0,0,canvas.width,canvas.height);
+      g.addColorStop(0, "#ffffff");
+      g.addColorStop(1, "#fff0fa");
+      ctx.fillStyle = g;
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      // subtle pattern
+      ctx.globalAlpha = 0.06;
+      ctx.fillStyle = "#4a0a33";
+      for(let y=0;y<canvas.height;y+=32){
+        for(let x=(y/32)%2?0:16; x<canvas.width; x+=32){
+          ctx.beginPath();
+          ctx.arc(x, y, 1.2, 0, Math.PI*2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // border (pink tones)
+      const margin = 64;
+      ctx.strokeStyle = "rgba(216, 55, 142, 0.65)";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(margin, margin, canvas.width - margin*2, canvas.height - margin*2);
+
+      // inner border
+      ctx.strokeStyle = "rgba(255, 93, 177, 0.35)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(margin+18, margin+18, canvas.width - (margin+18)*2, canvas.height - (margin+18)*2);
+
+      // watermark
+      ctx.save();
+      ctx.translate(canvas.width/2, canvas.height/2);
+      ctx.rotate(-Math.PI/14);
+      ctx.globalAlpha = 0.10;
+      ctx.fillStyle = "#8a1554";
+      ctx.textAlign = "center";
+      ctx.font = "900 86px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText("VICE CITY", 0, 0);
+      ctx.font = "700 44px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText("HOSPITAL", 0, 64);
+      ctx.restore();
+
+      // top accent bar
+      const topY = 110;
+      const barG = ctx.createLinearGradient(120,0,canvas.width-120,0);
+      barG.addColorStop(0, "rgba(255,93,177,0.0)");
+      barG.addColorStop(0.35, "rgba(255,93,177,0.55)");
+      barG.addColorStop(0.65, "rgba(255,179,230,0.55)");
+      barG.addColorStop(1, "rgba(255,179,230,0.0)");
+      ctx.fillStyle = barG;
+      ctx.fillRect(120, topY, canvas.width-240, 6);
+
+      ctx.restore();
+    }
+
+    function drawHeader({cidade, hospital}){
+      ctx.save();
+      ctx.fillStyle = "#3a0826";
+      ctx.textAlign = "center";
+      ctx.font = "800 54px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText(hospital || "Hospital Vice City", canvas.width/2, 185);
+
+      ctx.fillStyle = "rgba(58,8,38,0.78)";
+      ctx.font = "600 24px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText((cidade || "Vice City").toUpperCase(), canvas.width/2, 228);
+
+      ctx.fillStyle = "rgba(58,8,38,0.80)";
+      ctx.font = "900 34px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText("LAUDO PSICOTÉCNICO • PORTE DE ARMAS", canvas.width/2, 300);
+
+      // credit in the document (small but visible)
+      ctx.fillStyle = "rgba(58,8,38,0.55)";
+      ctx.font = "800 18px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace";
+      ctx.fillText("FEITO POR cadu.dust", canvas.width/2, 332);
+
+      ctx.restore();
+    }
+
+    function drawInfoBlock(label, value, x, y, w){
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 93, 177, 0.06)";
+      ctx.strokeStyle = "rgba(216, 55, 142, 0.20)";
+      ctx.lineWidth = 2;
+      roundRect(x, y, w, 86, 18, true, true);
+
+      ctx.fillStyle = "rgba(58,8,38,0.70)";
+      ctx.font = "800 18px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.textAlign = "left";
+      ctx.fillText(label, x+18, y+28);
+
+      ctx.fillStyle = "#3a0826";
+      ctx.font = "900 26px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      const clipped = clipToWidth(ctx, value || "—", w-36);
+      ctx.fillText(clipped, x+18, y+62);
+
+      ctx.restore();
+    }
+
+    function drawBody(data){
+      const left = 112, right = canvas.width - 112;
+      const colW = (right - left - 24) / 2;
+
+      drawInfoBlock("Paciente", data.pacienteNome, left, 360, colW);
+      drawInfoBlock("ID", data.pacienteID, left + colW + 24, 360, colW);
+
+      drawInfoBlock("Idade", data.idade, left, 460, colW);
+      drawInfoBlock("Profissão", data.profissao, left + colW + 24, 460, colW);
+
+      drawInfoBlock("Médico(a)", data.medicoNome, left, 560, colW);
+      drawInfoBlock("Registro", data.medicoCRM, left + colW + 24, 560, colW);
+
+      drawInfoBlock("Advogado(a)", data.advogadoNome, left, 660, colW);
+      drawInfoBlock("OAB", data.advogadoOAB, left + colW + 24, 660, colW);
+
+      drawInfoBlock("Data", data.dataBR, left, 760, colW);
+      drawInfoBlock("Validade", data.validade, left + colW + 24, 760, colW);
+
+      // statement
+      const boxY = 880;
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 93, 177, 0.05)";
+      ctx.strokeStyle = "rgba(216, 55, 142, 0.20)";
+      ctx.lineWidth = 2;
+      roundRect(left, boxY, right-left, 360, 22, true, true);
+
+      ctx.fillStyle = "#3a0826";
+      ctx.textAlign = "left";
+      ctx.font = "900 22px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText("Declaração", left + 22, boxY + 42);
+
+      const nome = (data.pacienteNome || "________________");
+      const pid = (data.pacienteID || "______");
+      const cidade = (data.cidade || "Vice City");
+      const hospital = (data.hospital || "Hospital Vice City");
+
+      const textoFinal =
+        `ATESTO, PARA FINS DE LIBERAÇÃO, QUE O(A) PACIENTE ${nome}, PORTADOR(A) DO ID ${pid}, ` +
+        `FOI SUBMETIDO(A) À AVALIAÇÃO PSICOLÓGICA NO ${hospital}, ` +
+        `E ENCONTRA-SE APTO(A) PSICOLOGICAMENTE PARA O CUMPRIMENTO DE SUAS RESPONSABILIDADES ` +
+        `E DEVERES NA UTILIZAÇÃO DE ARMAMENTO DE FOGO, APRESENTANDO-SE ESTÁVEL, ORIENTADO(A) ` +
+        `E CONSCIENTE DE SEU PAPEL EM SOCIEDADE E DOS IMPACTOS PROVENIENTES DO PORTE DE ARMAS ` +
+        `NA CIDADE DE ${cidade}.`;
+
+      ctx.fillStyle = "rgba(58,8,38,0.86)";
+      ctx.font = "600 22px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      const lines = wrapText(ctx, textoFinal, (right-left) - 44);
+      let yy = boxY + 86;
+      for(const line of lines){
+        ctx.fillText(line, left + 22, yy);
+        yy += 32;
+        if(yy > boxY + 250) break;
+      }
+
+      // optional notes
+      const obs = (data.observacoes || "").trim();
+      if(obs){
+        ctx.fillStyle = "rgba(58,8,38,0.72)";
+        ctx.font = "900 18px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+        ctx.fillText("Observações:", left + 22, boxY + 278);
+
+        ctx.fillStyle = "rgba(58,8,38,0.82)";
+        ctx.font = "600 20px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+        const obsLines = wrapText(ctx, obs, (right-left) - 44);
+        let oy = boxY + 312;
+        for(const l of obsLines.slice(0,3)){
+          ctx.fillText(l, left + 22, oy);
+          oy += 28;
+        }
+      }
+
+      ctx.restore();
+
+      drawSignatures(data, left, 1280, right);
+    }
+
+    function signatureBox(title, name, reg, x, y, w){
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 93, 177, 0.045)";
+      ctx.strokeStyle = "rgba(216, 55, 142, 0.20)";
+      ctx.lineWidth = 2;
+      roundRect(x, y, w, 170, 18, true, true);
+
+      ctx.fillStyle = "rgba(58,8,38,0.70)";
+      ctx.font = "900 18px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.textAlign = "left";
+      ctx.fillText(title, x + 18, y + 34);
+
+      // signature line
+      ctx.strokeStyle = "rgba(58,8,38,0.38)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x + 18, y + 92);
+      ctx.lineTo(x + w - 18, y + 92);
+      ctx.stroke();
+
+      ctx.fillStyle = "#3a0826";
+      ctx.font = "900 22px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText(name || "__________________________", x + 18, y + 130);
+
+      ctx.fillStyle = "rgba(58,8,38,0.72)";
+      ctx.font = "800 18px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText(reg || "________________", x + 18, y + 156);
+
+      ctx.restore();
+    }
+
+    function drawSignatures(data, left, y, right){
+      ctx.save();
+      const w = (right-left - 24)/2;
+
+      signatureBox("Assinatura do(a) médico(a)", data.medicoNome, data.medicoCRM, left, y, w);
+      signatureBox("Assinatura do(a) advogado(a)", data.advogadoNome, data.advogadoOAB, left + w + 24, y, w);
+
+      // footer (removed internal code)
+      ctx.fillStyle = "rgba(58,8,38,0.55)";
+      ctx.font = "800 16px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("Documento para RP", canvas.width/2, canvas.height - 92);
+
+      ctx.restore();
+    }
+
+    function readForm(){
+      const today = new Date();
+      const defaultDate = `${today.getFullYear()}-${pad2(today.getMonth()+1)}-${pad2(today.getDate())}`;
+      if(!$("data").value) $("data").value = defaultDate;
+
+      return {
+        cidade: $("cidade").value.trim() || "Vice City",
+        hospital: $("hospital").value.trim() || "Hospital Vice City",
+        dataISO: $("data").value,
+        dataBR: formatDateBR($("data").value),
+        validade: $("validade").value.trim(),
+        pacienteNome: $("pacienteNome").value.trim(),
+        pacienteID: $("pacienteID").value.trim(),
+        idade: $("idade").value.trim(),
+        profissao: $("profissao").value.trim(),
+        medicoNome: $("medicoNome").value.trim(),
+        medicoCRM: $("medicoCRM").value.trim(),
+        advogadoNome: $("advogadoNome").value.trim(),
+        advogadoOAB: $("advogadoOAB").value.trim(),
+        observacoes: $("observacoes").value
+      };
+    }
+
+    function generate(){
+      const data = readForm();
+      drawBackground();
+      drawHeader(data);
+      drawBody(data);
+      toast("Certificado gerado. Pode tirar print ou baixar em PNG.");
+    }
+
+    function downloadPNG(){
+      const a = document.createElement("a");
+      const data = readForm();
+      const safeName = (data.pacienteNome || "laudo").replace(/[^\w\-]+/g, "_").slice(0,40);
+      a.download = `Laudo_${safeName}_ViceCity.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+      toast("PNG baixado.");
+    }
+
+    function clearForm(){
+      ["pacienteNome","pacienteID","idade","profissao","validade","medicoNome","medicoCRM","advogadoNome","advogadoOAB","observacoes"]
+        .forEach(id => $(id).value = "");
+      generate();
+      toast("Campos limpos.");
+    }
+
+    // Initial render
+    (function init(){
+      generate();
+      $("btnGerar").addEventListener("click", generate);
+      $("btnBaixar").addEventListener("click", downloadPNG);
+      $("btnLimpar").addEventListener("click", clearForm);
+      $("btnImprimir").addEventListener("click", () => window.print());
+
+      // Ctrl+Enter to generate
+      document.addEventListener("keydown", (e) => {
+        const isMac = navigator.platform.toUpperCase().includes("MAC");
+        const mod = isMac ? e.metaKey : e.ctrlKey;
+        if(mod && e.key === "Enter"){
+          e.preventDefault();
+          generate();
+        }
+      });
+
+      // Live update on change
+      document.querySelectorAll("input,textarea").forEach(el => {
+        el.addEventListener("change", () => generate());
+      });
+    })();
+  </script>
+</body>
+</html>
